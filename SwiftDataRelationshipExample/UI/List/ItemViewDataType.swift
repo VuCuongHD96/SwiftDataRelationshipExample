@@ -6,11 +6,11 @@
 //
 
 
-protocol ItemViewDataType {
+protocol ItemViewDataType: Identifiable, Hashable {
     
-    associatedtype ChildItemViewDataType
+    typealias ChildItem = Self
     
     var id: String { get }
     var name: String { get }
-    var childrenList: [ChildItemViewDataType] { get }
+    var childrenList: [ChildItem] { get }
 }

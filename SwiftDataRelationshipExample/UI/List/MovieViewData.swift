@@ -7,14 +7,12 @@
 
 import Foundation
 
-struct MovieViewData: Identifiable, Hashable, ItemViewDataType {
-    
-    typealias ChildItemViewDataType = ActorViewData
+struct MovieViewData: ItemViewDataType {
     
     let id: String
     let name: String
-    var childrenList: [ChildItemViewDataType] = []
-
+    var childrenList: [ChildItem] = []
+    
     init(id: String, name: String) {
         self.id = id
         self.name = name

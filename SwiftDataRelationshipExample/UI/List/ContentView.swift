@@ -46,7 +46,7 @@ struct ContentView: View {
                         }
                 }
             }
-            .navigationDestination(item: $input.movieSelected, destination: MovieItemView.init)
+            .navigationDestination(item: $input.itemDetailSelected, destination: ItemDetailView.init)
         }
         .onAppear {
             input.loadTrigger.send()
@@ -57,14 +57,17 @@ struct ContentView: View {
         ForEach(output.movies, id: \.id) { movie in
             Text(movie.name)
                 .onTapGesture {
-                    input.movieSelected = movie
+                    input.itemDetailSelected = .movie(movie)
                 }
         }
     }
     
     private var actorList: some View {
-        ForEach(output.actors, id: \.id) {
-            Text($0.name)
+        ForEach(output.actors, id: \.id) { actor in
+            Text(actor.name)
+                .onTapGesture {
+                    input.itemDetailSelected = .actor(actor)
+                }
         }
     }
 }

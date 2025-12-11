@@ -8,6 +8,25 @@
 import Combine
 import Foundation
 
+enum ItemDetailSource: Identifiable, Hashable {
+    case movie(MovieViewData)
+    case actor(ActorViewData)
+    
+    var id: String {
+        switch self {
+        case .movie(let data): return data.id
+        case .actor(let data): return data.id
+        }
+    }
+    
+    var name: String {
+        switch self {
+        case .movie(let data): return data.name
+        case .actor(let data): return data.name
+        }
+    }
+}
+
 struct ContentViewModel: ViewModel {
     
     let movieRepo = MovieRepositoryStorage()
@@ -19,7 +38,7 @@ struct ContentViewModel: ViewModel {
         var actorName = ""
         let insertActorTrigger = PassthroughSubject<String, Never>()
         let loadTrigger = PassthroughSubject<Void, Never>()
-        var movieSelected: MovieViewData?
+        var itemDetailSelected: ItemDetailSource?
     }
     
     class Output: ObservableObject {
@@ -56,7 +75,7 @@ struct ContentViewModel: ViewModel {
             .mapToVoid()
         
         let reloadActorTrigger = Publishers.Merge(input.loadTrigger, insertActorDone)
-
+        
         reloadActorTrigger
             .flatMap {
                 actorRepo.getList()
@@ -65,7 +84,7 @@ struct ContentViewModel: ViewModel {
             .map(ActorTranslator.createActorList)
             .assign(to: \.actors, on: output)
             .store(in: cancelBag)
- 
+        
         return output
     }
 }
