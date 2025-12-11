@@ -1,0 +1,71 @@
+//
+//  ContentViewModel.swift
+//  SwiftDataRelationshipExample
+//
+//  Created by sun on 8/12/25.
+//
+
+import Combine
+import Foundation
+
+struct ContentViewModel: ViewModel {
+    
+    let movieRepo = MovieRepositoryStorage()
+    let actorRepo = ActorRepositoryStorage()
+    
+    struct Input {
+        var movieName = ""
+        let insertMovieTrigger = PassthroughSubject<String, Never>()
+        var actorName = ""
+        let insertActorTrigger = PassthroughSubject<String, Never>()
+        let loadTrigger = PassthroughSubject<Void, Never>()
+        var movieSelected: MovieViewData?
+    }
+    
+    class Output: ObservableObject {
+        @Published var movies: [MovieViewData] = []
+        @Published var actors: [ActorViewData] = []
+    }
+    
+    func transform(_ input: Input, cancelBag: CancelBag) -> Output {
+        let output = Output()
+        
+        let insertMovieDone = input.insertMovieTrigger
+            .handleEvents(receiveOutput: {
+                let movie = MovieViewData(name: $0)
+                movieRepo.insertMovie(movie: movie)
+            })
+            .mapToVoid()
+        
+        let reloadMovieTrigger = Publishers.Merge(input.loadTrigger, insertMovieDone)
+        
+        reloadMovieTrigger
+            .flatMap {
+                movieRepo.getList()
+                    .asDriver()
+            }
+            .map(MovieTranslator.createMovieList)
+            .assign(to: \.movies, on: output)
+            .store(in: cancelBag)
+        
+        let insertActorDone = input.insertActorTrigger
+            .handleEvents(receiveOutput: {
+                let actor = ActorViewData(name: $0)
+                actorRepo.insertActor(actor: actor)
+            })
+            .mapToVoid()
+        
+        let reloadActorTrigger = Publishers.Merge(input.loadTrigger, insertActorDone)
+
+        reloadActorTrigger
+            .flatMap {
+                actorRepo.getList()
+                    .asDriver()
+            }
+            .map(ActorTranslator.createActorList)
+            .assign(to: \.actors, on: output)
+            .store(in: cancelBag)
+ 
+        return output
+    }
+}

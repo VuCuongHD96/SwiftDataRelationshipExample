@@ -6,7 +6,12 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		A425F8E52EEA6E3300C613BE /* MovieItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A425F8E42EEA6E3300C613BE /* MovieItemView.swift */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
+		A425F8E42EEA6E3300C613BE /* MovieItemView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MovieItemView.swift; sourceTree = "<group>"; };
 		A4F4211A2EE7020D00D16F11 /* SwiftDataRelationshipExample.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SwiftDataRelationshipExample.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -32,6 +37,7 @@
 		A4F421112EE7020D00D16F11 = {
 			isa = PBXGroup;
 			children = (
+				A425F8E42EEA6E3300C613BE /* MovieItemView.swift */,
 				A4F4211C2EE7020D00D16F11 /* SwiftDataRelationshipExample */,
 				A4F4211B2EE7020D00D16F11 /* Products */,
 			);
@@ -119,6 +125,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A425F8E52EEA6E3300C613BE /* MovieItemView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
