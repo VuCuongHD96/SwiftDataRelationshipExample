@@ -9,6 +9,7 @@ import Combine
 import Foundation
 
 enum ItemDetailSource: Identifiable, Hashable {
+    
     case movie(MovieViewData)
     case actor(ActorViewData)
     
@@ -23,6 +24,15 @@ enum ItemDetailSource: Identifiable, Hashable {
         switch self {
         case .movie(let data): return data.name
         case .actor(let data): return data.name
+        }
+    }
+    
+    var childrenList: [ ItemViewDataType] {
+        switch self {
+        case .movie(let movieViewData):
+            return movieViewData.childrenList
+        case .actor(let actorViewData):
+            return actorViewData.childrenList
         }
     }
 }
@@ -71,6 +81,7 @@ struct ContentViewModel: ViewModel {
             .handleEvents(receiveOutput: {
                 let actor = ActorViewData(name: $0)
                 actorRepo.insertActor(actor: actor)
+                print("--- debug --- insertActorDone actor = \(dump(actor))")
             })
             .mapToVoid()
         

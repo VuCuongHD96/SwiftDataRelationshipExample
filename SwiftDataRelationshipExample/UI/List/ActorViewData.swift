@@ -7,18 +7,13 @@
 
 import Foundation
 
-struct ActorViewData: ItemViewDataType {
-    
-    let id: String
-    let name: String
-    var childrenList: [ChildItem] = []
-    
-    init(id: String, name: String) {
-        self.id = id
-        self.name = name
+class ActorViewData: ItemViewDataType {
+
+    init(name: String) {
+        super.init(id: UUID().uuidString, name: name, childrenList: [])
     }
     
-    init(name: String) {
-        self.init(id: UUID().uuidString, name: name)
+    init(id: String, name: String) {
+        super.init(id: id, name: name, childrenList: [])
     }
 }

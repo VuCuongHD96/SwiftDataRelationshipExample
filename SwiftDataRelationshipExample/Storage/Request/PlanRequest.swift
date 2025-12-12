@@ -14,4 +14,11 @@ struct MovieRequest: SwiftDataBaseRequestType {
     var request = FetchDescriptor<T>()
 
     init() { }
+    
+    init(movieID: String) {
+        let predicate = #Predicate<T> {
+            $0.id == movieID
+        }
+        request = FetchDescriptor<T>(predicate: predicate)
+    }
 }

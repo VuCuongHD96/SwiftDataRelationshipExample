@@ -24,4 +24,17 @@ struct MovieRepositoryStorage: SwiftDataBaseRepositoryType {
         }
         insert(object: movieStorage)
     }
+    
+    func getMovieStorerage(_ movieID: String) -> T? {
+        let request = MovieRequest(movieID: movieID)
+        return getObject(input: request)
+    }
+    
+    func updateMovie(movie: MovieViewData) {
+        if let movieStorage = getMovieStorerage(movie.id) {
+            movieStorage.actors = movie.childrenList.map {
+                .init(id: $0.id, name: $0.name)
+            }
+        }
+    }
 }

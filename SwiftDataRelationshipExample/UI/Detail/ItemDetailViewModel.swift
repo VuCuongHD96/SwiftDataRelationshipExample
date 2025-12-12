@@ -16,11 +16,13 @@ struct ItemDetailViewModel {
     
     struct Input {
         let loadTrigger = PassthroughSubject<Void, Never>()
+        let saveTrigger = PassthroughSubject<Void, Never>()
     }
     
     class Output: ObservableObject {
         @Published var name = ""
-        @Published var childList: [any ItemViewDataType] = []
+        @Published var currentChildList: [ ItemViewDataType] = []
+        @Published var linkList: [ ItemViewDataType] = []
     }
 }
 
@@ -35,24 +37,54 @@ extension ItemDetailViewModel: ViewModel {
             .assign(to: \.name, on: output)
             .store(in: cancelBag)
         
-        input.loadTrigger
+        let currentChildListPublisher = Just(itemDetailSource)
+            .map(\.childrenList)
+        
+        currentChildListPublisher
+            .assign(to: \.currentChildList, on: output)
+            .store(in: cancelBag)
+        
+        let totalChildListPublisher = input.loadTrigger
             .flatMap {
                 switch itemDetailSource {
                 case .actor:
                     return movieRepo.getList()
                         .map(MovieTranslator.createMovieList)
                         .asDriver()
-                        .map { $0 as [any ItemViewDataType] }
+                        .map { $0 as [ ItemViewDataType] }
                         .eraseToAnyPublisher()
                 case .movie:
                     return actorRepo.getList()
                         .map(ActorTranslator.createActorList)
                         .asDriver()
-                        .map { $0 as [any ItemViewDataType] }
+                        .map { $0 as [ ItemViewDataType] }
                         .eraseToAnyPublisher()
                 }
             }
-            .assign(to: \.childList, on: output)
+
+        Publishers.CombineLatest(currentChildListPublisher, totalChildListPublisher)
+            .map { currentChildList, totalChildList in
+                let currentChildSet = Set(currentChildList.map(\.id))
+                let totalChildSet = Set(totalChildList.map(\.id))
+                let intersection = currentChildSet.intersection(totalChildSet)
+                
+                let result = totalChildList.map {
+                    $0.selected = intersection.contains($0.id)
+                    return $0
+                }
+                return result
+            }
+            .assign(to: \.linkList, on: output)
+            .store(in: cancelBag)
+        
+        input.saveTrigger
+            .sink {
+                let copyMovie = MovieViewData(id: itemDetailSource.id, name: itemDetailSource.name)
+                copyMovie.childrenList = output.linkList.filter {
+                    $0.selected
+                }
+                movieRepo.updateMovie(movie: copyMovie)
+            }
             .store(in: cancelBag)
         
         return output
