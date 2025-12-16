@@ -5,7 +5,6 @@
 //  Created by sun on 11/12/25.
 //
 
-
 struct ActorRepositoryStorage: SwiftDataBaseRepositoryType {
     
     typealias T = ActorStorage
@@ -21,5 +20,10 @@ struct ActorRepositoryStorage: SwiftDataBaseRepositoryType {
             .init(id: $0.id, name: $0.name)
         }
         insert(object: actorStorage)
+    }
+    
+    func getActor(id: String) -> T? {
+        let request = ActorRequest(id: id)
+        return getObject(input: request)
     }
 }

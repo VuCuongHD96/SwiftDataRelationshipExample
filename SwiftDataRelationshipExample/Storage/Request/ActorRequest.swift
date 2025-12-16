@@ -14,4 +14,11 @@ struct ActorRequest: SwiftDataBaseRequestType {
     var request = FetchDescriptor<T>()
 
     init() { }
+    
+    init(id: String) {
+        let predicate = #Predicate<T> {
+            $0.id == id
+        }
+        request.predicate = predicate
+    }
 }

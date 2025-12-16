@@ -11,7 +11,7 @@ import Combine
 struct MovieRepositoryStorage: SwiftDataBaseRepositoryType {
     
     typealias T = MovieStorage
-    
+        
     func getList() -> Observable<[T]> {
         let request = MovieRequest()
         return getList(input: request)
@@ -28,13 +28,5 @@ struct MovieRepositoryStorage: SwiftDataBaseRepositoryType {
     func getMovieStorerage(_ movieID: String) -> T? {
         let request = MovieRequest(movieID: movieID)
         return getObject(input: request)
-    }
-    
-    func updateMovie(movie: MovieViewData) {
-        if let movieStorage = getMovieStorerage(movie.id) {
-            movieStorage.actors = movie.childrenList.map {
-                .init(id: $0.id, name: $0.name)
-            }
-        }
     }
 }

@@ -9,6 +9,7 @@ import SwiftData
 
 @Model
 class ActorStorage {
+    
     @Attribute(.unique) var id: String
     var name: String
 

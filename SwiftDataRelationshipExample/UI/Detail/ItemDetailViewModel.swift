@@ -14,6 +14,8 @@ struct ItemDetailViewModel {
     let movieRepo = MovieRepositoryStorage()
     let actorRepo = ActorRepositoryStorage()
     
+    let updateMovieUseCase = UpdateMovieUseCase()
+    
     struct Input {
         let loadTrigger = PassthroughSubject<Void, Never>()
         let saveTrigger = PassthroughSubject<Void, Never>()
@@ -83,7 +85,7 @@ extension ItemDetailViewModel: ViewModel {
                 copyMovie.childrenList = output.linkList.filter {
                     $0.selected
                 }
-                movieRepo.updateMovie(movie: copyMovie)
+                updateMovieUseCase.updateMovie(movie: copyMovie)
             }
             .store(in: cancelBag)
         

@@ -47,9 +47,9 @@ struct ContentView: View {
                 }
             }
             .navigationDestination(item: $input.itemDetailSelected, destination: ItemDetailView.init)
-        }
-        .onAppear {
-            input.loadTrigger.send()
+            .onAppear {
+                input.loadTrigger.send()
+            }
         }
     }
     
