@@ -16,6 +16,7 @@ struct ActorRepositoryStorage: SwiftDataBaseRepositoryType {
     
     func insertActor(actor: ActorViewData) {
         let actorStorage = ActorStorage(id: actor.id, name: actor.name)
+//        actorStorage.movies.removeAll()
         actorStorage.movies = actor.childrenList.map {
             .init(id: $0.id, name: $0.name)
         }

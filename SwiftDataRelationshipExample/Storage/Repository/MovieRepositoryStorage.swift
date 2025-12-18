@@ -19,6 +19,7 @@ struct MovieRepositoryStorage: SwiftDataBaseRepositoryType {
     
     func insertMovie(movie: MovieViewData) {
         let movieStorage = MovieStorage(id: movie.id, name: movie.name)
+//        movieStorage.actors.removeAll()
         movieStorage.actors = movie.childrenList.map {
             .init(id: $0.id, name: $0.name)
         }

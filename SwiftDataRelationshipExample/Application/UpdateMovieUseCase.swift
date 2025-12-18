@@ -18,7 +18,8 @@ struct UpdateMovieUseCase {
             actorRepo.getActor(id: $0)
         }
         if let movieStorage = movieRepo.getMovieStorerage(movie.id) {
-            movieStorage.actors = actorStorageList
+            movieStorage.actors.removeAll()
+            movieStorage.actors.append(contentsOf: actorStorageList)
             movieRepo.insert(object: movieStorage)
         }
     }

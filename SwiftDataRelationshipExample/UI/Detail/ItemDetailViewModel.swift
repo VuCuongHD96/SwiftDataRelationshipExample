@@ -15,6 +15,7 @@ struct ItemDetailViewModel {
     let actorRepo = ActorRepositoryStorage()
     
     let updateMovieUseCase = UpdateMovieUseCase()
+    let updateActorUseCase = UpdateActorUseCase()
     
     struct Input {
         let loadTrigger = PassthroughSubject<Void, Never>()
@@ -63,7 +64,7 @@ extension ItemDetailViewModel: ViewModel {
                         .eraseToAnyPublisher()
                 }
             }
-
+        
         Publishers.CombineLatest(currentChildListPublisher, totalChildListPublisher)
             .map { currentChildList, totalChildList in
                 let currentChildSet = Set(currentChildList.map(\.id))
@@ -81,11 +82,20 @@ extension ItemDetailViewModel: ViewModel {
         
         input.saveTrigger
             .sink {
-                let copyMovie = MovieViewData(id: itemDetailSource.id, name: itemDetailSource.name)
-                copyMovie.childrenList = output.linkList.filter {
-                    $0.selected
+                switch itemDetailSource {
+                case .actor(let actor):
+                    let copyActor = ActorViewData(id: itemDetailSource.id, name: itemDetailSource.name)
+                    copyActor.childrenList = output.linkList.filter {
+                        $0.selected
+                    }
+                    updateActorUseCase.updateActor(actor: copyActor)
+                case .movie(let movie):
+                    let copyMovie = MovieViewData(id: itemDetailSource.id, name: itemDetailSource.name)
+                    copyMovie.childrenList = output.linkList.filter {
+                        $0.selected
+                    }
+                    updateMovieUseCase.updateMovie(movie: copyMovie)
                 }
-                updateMovieUseCase.updateMovie(movie: copyMovie)
             }
             .store(in: cancelBag)
         

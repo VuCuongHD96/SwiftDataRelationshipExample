@@ -8,7 +8,10 @@
 struct MovieTranslator {
     
     static func createMovie(from movieStorage: MovieStorage) -> MovieViewData {
-        return .init(id: movieStorage.id, name: movieStorage.name)
+        let actorViewData = ActorTranslator.createActorList(from: movieStorage.actors)
+        let movieViewData = MovieViewData(id: movieStorage.id, name: movieStorage.name)
+        movieViewData.childrenList.append(contentsOf: actorViewData)
+        return movieViewData
     }
     
     static func createMovieList(from movieStorageList: [MovieStorage]) -> [MovieViewData] {
